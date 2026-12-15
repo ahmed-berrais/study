@@ -2,3 +2,11 @@ NETWORK/CiscoPacketTracer_900_Ubuntu.deb
 java_class/eclipse-java-2026-09-R-linux-gtk-x86_64/
 .env*
 secrets/
+test/
+*.json
+*env*.txt
+.env
+test/claude-admin-bejoli.json
+test/claude-admin-new.json
+test/fixed_env.txt
+opta-mirror.git/
