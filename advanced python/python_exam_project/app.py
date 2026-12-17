@@ -1,7 +1,3 @@
-# Python Project - Data Analysis Lifecycle
-# Part 3 : Streamlit application to explore the Google Play Store apps
-# run it with :  streamlit run app.py
-
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -15,9 +11,6 @@ st.title("Google Play Store Apps - Data Explorer")
 st.write("Dataset from Kaggle : about 9 600 Android apps (after cleaning) with their category, "
          "rating, number of reviews, installs, size and price.")
 
-# ---------------------------------------------------------------
-# Sidebar : filters
-# ---------------------------------------------------------------
 st.sidebar.header("Filters")
 
 all_categories = sorted(apps["Category"].unique())
@@ -37,7 +30,6 @@ year_min = int(apps["Year_Updated"].min())
 year_max = int(apps["Year_Updated"].max())
 years = st.sidebar.slider("Year of last update", year_min, year_max, (year_min, year_max))
 
-# apply the filters
 filtered = apps.copy()
 if len(categories) > 0:
     filtered = filtered[filtered["Category"].isin(categories)]
@@ -53,9 +45,6 @@ if len(filtered) == 0:
     st.warning("No app matches these filters. Try to change them.")
     st.stop()
 
-# ---------------------------------------------------------------
-# Key statistics
-# ---------------------------------------------------------------
 st.header("Key statistics")
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Number of apps", len(filtered))
@@ -67,9 +56,6 @@ col4.metric("Paid apps", f"{paid_pct:.1f} %")
 if st.checkbox("Show the descriptive statistics"):
     st.dataframe(filtered[["Rating", "Reviews", "Installs", "Price", "Size_MB"]].describe().round(2))
 
-# ---------------------------------------------------------------
-# Charts
-# ---------------------------------------------------------------
 st.header("Charts")
 
 left, right = st.columns(2)
@@ -130,9 +116,6 @@ st.subheader("Number of apps by year of last update")
 per_year = filtered["Year_Updated"].value_counts().sort_index()
 st.line_chart(per_year)
 
-# ---------------------------------------------------------------
-# Data table + search
-# ---------------------------------------------------------------
 st.header("Explore the apps")
 search = st.text_input("Search an app by name")
 table = filtered
