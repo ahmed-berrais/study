@@ -1,0 +1,66 @@
+
+Python Project – Exploring the Data Analysis Lifecycle
+HB
+Houda Bechir
+(Enseignant) il y a 3 jours 14/12/2026 12:43
+
+Dear Students,
+
+As part of your Python coursework, you are required to complete a practical project that covers the different stages of the Data Analysis Lifecycle, from raw data collection to interactive data exploration.
+Project Requirements
+
+You are required to:
+
+    Dataset Selection: Choose a dataset from Kaggle based on a topic of your interest (business, healthcare, finance, sports, education, etc.).
+
+    Data Preprocessing (Pandas):
+
+        Load and explore the dataset.
+
+        Identify and handle missing values and duplicates.
+
+        Correct data types and handle inconsistencies.
+
+        Perform the necessary data cleaning and transformations.
+
+    Exploratory Data Analysis (EDA):
+
+        Calculate descriptive statistics.
+
+        Identify trends, patterns, and relationships.
+
+        Formulate relevant analytical questions and answer them using the data.
+
+    Data Visualization (Matplotlib & Seaborn):
+
+        Create meaningful visualizations (histograms, bar charts, boxplots, heatmaps, scatter plots, etc.).
+
+        Interpret each visualization and explain the insights obtained.
+
+    Interactive Application (Streamlit):
+
+        Develop a Streamlit application to explore your dataset.
+
+        Display key statistics and visualizations.
+
+        Include interactive filters and selections where relevant.
+
+        Allow users to explore the data dynamically.
+
+Expected Deliverables
+
+    Python source code (.py ).
+
+    Original dataset and cleaned dataset.
+
+    A short report presenting the dataset, preprocessing steps, visualizations, and main findings (3 pages) .
+
+Project Objective
+
+The main objective is to gain practical experience with the complete data analysis lifecycle: collecting data, understanding its structure, cleaning and preparing it, exploring it statistically, visualizing insights, and presenting results through an interactive dashboard.
+
+Deadline: December 18, 2026.
+
+Please submit your complete project by replying directly to this message on EDX.
+
+Best regards,
