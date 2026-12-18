@@ -79,21 +79,10 @@ with right:
     ax.set_ylabel("Number of apps")
     st.pyplot(fig)
 
-left, right = st.columns(2)
-
-with left:
-    st.subheader("Rating by type")
-    fig, ax = plt.subplots()
-    sns.boxplot(x="Type", y="Rating", data=filtered, hue="Type", palette="Set2", ax=ax)
-    st.pyplot(fig)
-
-with right:
-    st.subheader("Reviews vs installs")
-    fig, ax = plt.subplots()
-    sns.scatterplot(x="Reviews", y="Installs", data=filtered, hue="Type", alpha=0.5, ax=ax)
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    st.pyplot(fig)
+st.subheader("Rating by type")
+fig, ax = plt.subplots(figsize=(7, 4))
+sns.boxplot(x="Type", y="Rating", data=filtered, color="lightgreen", ax=ax)
+st.pyplot(fig)
 
 st.subheader("Compare categories")
 column = st.selectbox("Value to compare", ["Rating", "Installs", "Reviews", "Size_MB", "Price"])

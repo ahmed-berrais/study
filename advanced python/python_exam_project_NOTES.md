@@ -45,9 +45,8 @@ Result: 10,841 → 9,659 rows (10.9 % removed).
 - Careful: the "Small" installs group has a higher rating than "Medium" partly because the missing ratings we filled with a median are mostly small apps. That's a limit of the imputation.
 
 ## The new libraries in 30 seconds
-- **seaborn**: `sns.histplot`, `sns.barplot`, `sns.boxplot`, `sns.heatmap(corr, annot=True)`, `sns.scatterplot(hue="Type")`. It draws on top of matplotlib, so `plt.title`, `plt.xlabel` and `plt.savefig` still work.
+- **seaborn**: `sns.histplot`, `sns.barplot`, `sns.boxplot`, `sns.heatmap(corr, annot=True)`. It draws on top of matplotlib, so `plt.title`, `plt.xlabel` and `plt.savefig` still work.
 - **Boxplot**: the box goes from Q1 to Q3, the line is the median, and the dots are outliers (beyond 1.5 × IQR).
 - **Heatmap**: colour = correlation from −1 to +1.
-- **Log scale** (`plt.xscale("log")`): needed because installs go from 0 to 1 billion.
 - **streamlit**: the whole script reruns each time a widget changes. `st.sidebar.multiselect/radio/slider/selectbox` are the filters. The data is filtered with boolean masks like in the course, `st.metric` shows a number, `st.pyplot(fig)` shows a matplotlib figure, `st.dataframe` shows the table, and `st.download_button` lets the user download the filtered CSV.
 - `fig, ax = plt.subplots()` is needed in Streamlit because `st.pyplot` takes a figure object.
