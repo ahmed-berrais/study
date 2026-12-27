@@ -1,6 +1,10 @@
 # Start here (for me)
 
-## Reading order
+## Read this first
+
+`short_guide.pdf`: the full project in 5 pages. The files below are only for more details.
+
+## Details
 
 1. `01_tables_and_relations.md`: the 14 tables, the links, why and how
 2. `02_sql_scripts_explained.md`: tables, ALTER, indexes, data, views, procedures, triggers, roles, backup
