@@ -120,9 +120,7 @@ END //
 CREATE PROCEDURE RegisterInquiry(
     inputCustomerID INT,
     inputShowroomID INT,
-    inputType VARCHAR(20),
     inputMessage VARCHAR(500),
-    inputVisitDate DATE,
     inputProductID INT,
     inputQuantity INT
 )
@@ -136,15 +134,14 @@ BEGIN
 
     START TRANSACTION;
 
-    INSERT INTO inquiries (InquiryType, Message, VisitDate, CustomerID, ShowroomID)
-    VALUES (inputType, inputMessage, inputVisitDate, inputCustomerID, inputShowroomID);
+    INSERT INTO inquiries (Message, CustomerID, ShowroomID)
+    VALUES (inputMessage, inputCustomerID, inputShowroomID);
 
     SET newInquiryID = LAST_INSERT_ID();
 
     IF inputProductID IS NOT NULL THEN
-        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity, QuotedPrice)
-        SELECT newInquiryID, ProductID, inputQuantity, IF(inputType = 'Quote', Price, NULL)
-        FROM products WHERE ProductID = inputProductID;
+        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity)
+        VALUES (newInquiryID, inputProductID, inputQuantity);
     END IF;
 
     COMMIT;
@@ -152,15 +149,13 @@ BEGIN
     SELECT newInquiryID AS InquiryID;
 END //
 
-CREATE PROCEDURE SubmitRequest(
+CREATE PROCEDURE SubmitInquiry(
     inputFullName VARCHAR(100),
     inputEmail VARCHAR(100),
     inputPhone VARCHAR(20),
     inputCity VARCHAR(50),
     inputShowroomID INT,
-    inputType VARCHAR(20),
     inputMessage VARCHAR(500),
-    inputVisitDate DATE,
     inputProductID INT,
     inputQuantity INT
 )
@@ -183,15 +178,14 @@ BEGIN
         SET foundCustomerID = LAST_INSERT_ID();
     END IF;
 
-    INSERT INTO inquiries (InquiryType, Message, VisitDate, CustomerID, ShowroomID)
-    VALUES (inputType, inputMessage, inputVisitDate, foundCustomerID, inputShowroomID);
+    INSERT INTO inquiries (Message, CustomerID, ShowroomID)
+    VALUES (inputMessage, foundCustomerID, inputShowroomID);
 
     SET newInquiryID = LAST_INSERT_ID();
 
     IF inputProductID IS NOT NULL THEN
-        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity, QuotedPrice)
-        SELECT newInquiryID, ProductID, inputQuantity, IF(inputType = 'Quote', Price, NULL)
-        FROM products WHERE ProductID = inputProductID;
+        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity)
+        VALUES (newInquiryID, inputProductID, inputQuantity);
     END IF;
 
     COMMIT;

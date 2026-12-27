@@ -27,14 +27,13 @@ WHERE i.Quantity <= i.MinQuantity;
 
 CREATE VIEW CustomerInquirySummary AS
 SELECT c.CustomerID, c.FullName, c.City, COUNT(i.InquiryID) AS TotalInquiries,
-COUNT(IF(i.InquiryType = 'Quote', 1, NULL)) AS Quotes,
-COUNT(IF(i.InquiryType = 'Visit', 1, NULL)) AS Visits,
+COUNT(IF(i.Status = 'New', 1, NULL)) AS NewInquiries,
 MAX(i.CreatedAt) AS LastInquiry
 FROM customers AS c LEFT JOIN inquiries AS i ON c.CustomerID = i.CustomerID
 GROUP BY c.CustomerID, c.FullName, c.City;
 
 CREATE VIEW InquiryDetails AS
-SELECT i.InquiryID, i.InquiryType, i.Status, i.Message, i.VisitDate, i.CreatedAt,
+SELECT i.InquiryID, i.Status, i.Message, i.CreatedAt,
 c.CustomerID, c.FullName AS Customer, c.Phone, s.ShowroomID, s.ShowroomName,
 i.UserID, COALESCE(u.FullName, 'Not assigned') AS Employee
 FROM inquiries AS i

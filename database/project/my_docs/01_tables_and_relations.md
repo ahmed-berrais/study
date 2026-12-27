@@ -45,24 +45,21 @@ The center of the database.
 Material, color, dimensions. One product has one specification. The **UNIQUE** on ProductID makes it 1:1. Without UNIQUE it would be 1:N.
 *Why not in products?* The catalog list does not need the dimensions, and products stays light. We could also put them in products: it would still be 3NF.
 
-### product_images
-Only the name of the file and a text (metadata), as the specification asks. One product has many images. 1:N
-
 ### inventory (junction of products and showrooms)
 One product is in many showrooms, one showroom has many products: M:N. The key is **(ProductID, ShowroomID)**: the same product cannot be twice in the same showroom.
 *Quantity is not in products* because the quantity depends on the product **and** the showroom. This is 2NF.
 
 ### inquiries
-The requests. InquiryType = Inquiry, Quote or Visit. Three FK:
+The questions of the customers. Three FK:
 - CustomerID: who asks
 - ShowroomID: which showroom
 - UserID: which employee answers. NULL at the beginning because nobody took it yet.
 
-`CHECK (InquiryType <> 'Visit' OR VisitDate IS NOT NULL)` reads like this: "it is not a visit, or there is a date".
+`CHECK (Status IN ('New','In Progress','Closed','Cancelled'))`: only these four values are accepted.
 
 ### inquiry_items (junction of inquiries and products)
-One request can contain many products and one product can be in many requests. M:N
-**QuotedPrice** is the price promised to this customer. In request 2 the chair is 175 and not 185: a discount. This is why we do not read it from products.
+One inquiry can contain many products and one product can be in many inquiries. M:N
+There is no price here: it is already in products, and a JOIN reads it. Writing it two times would be redundant.
 
 ### audit_logs
 The history, written only by the triggers.
@@ -73,8 +70,8 @@ The history, written only by the triggers.
 
 | Rule | Used for | Why |
 |---|---|---|
-| Refused (default, RESTRICT) | category with products, customer with inquiries, product in a request | We would lose important information |
-| ON DELETE CASCADE | product: its specification, images, stock. Inquiry: its items | The child has no meaning without the parent |
+| Refused (default, RESTRICT) | category with products, customer with inquiries, product in an inquiry | We would lose important information |
+| ON DELETE CASCADE | product: its specification and stock. Inquiry: its items | The child has no meaning without the parent |
 | ON DELETE SET NULL | user: the inquiries and logs | The employee leaves, but the history stays |
 
 Attention: a CASCADE does not start the triggers of the child table. When we delete a product, there is one log for the product and no log for its stock lines.

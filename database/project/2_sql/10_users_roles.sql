@@ -9,7 +9,6 @@ GRANT ALL PRIVILEGES ON showroom_meuble.* TO 'showroom_admin';
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON showroom_meuble.products TO 'showroom_staff';
 GRANT SELECT, INSERT, UPDATE, DELETE ON showroom_meuble.product_specifications TO 'showroom_staff';
-GRANT SELECT, INSERT, UPDATE, DELETE ON showroom_meuble.product_images TO 'showroom_staff';
 GRANT SELECT, INSERT, UPDATE, DELETE ON showroom_meuble.inventory TO 'showroom_staff';
 GRANT SELECT, INSERT, UPDATE, DELETE ON showroom_meuble.customers TO 'showroom_staff';
 GRANT SELECT, INSERT, UPDATE, DELETE ON showroom_meuble.inquiries TO 'showroom_staff';
@@ -34,7 +33,7 @@ REVOKE DELETE ON showroom_meuble.room_types FROM 'showroom_staff';
 GRANT SELECT ON showroom_meuble.ProductCatalog TO 'showroom_customer';
 GRANT SELECT ON showroom_meuble.AvailableProducts TO 'showroom_customer';
 GRANT SELECT ON showroom_meuble.showrooms TO 'showroom_customer';
-GRANT EXECUTE ON PROCEDURE showroom_meuble.SubmitRequest TO 'showroom_customer';
+GRANT EXECUTE ON PROCEDURE showroom_meuble.SubmitInquiry TO 'showroom_customer';
 
 CREATE USER 'sm_admin'@'localhost' IDENTIFIED BY 'Admin#Meuble26';
 CREATE USER 'sm_staff'@'localhost' IDENTIFIED BY 'Staff#Meuble26';

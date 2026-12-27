@@ -135,20 +135,19 @@ The quantity is at the minimum or below: to order.
 ```sql
 CREATE VIEW CustomerInquirySummary AS
 SELECT c.CustomerID, c.FullName, c.City, COUNT(i.InquiryID) AS TotalInquiries,
-COUNT(IF(i.InquiryType = 'Quote', 1, NULL)) AS Quotes,
-COUNT(IF(i.InquiryType = 'Visit', 1, NULL)) AS Visits,
+COUNT(IF(i.Status = 'New', 1, NULL)) AS NewInquiries,
 MAX(i.CreatedAt) AS LastInquiry
 FROM customers AS c LEFT JOIN inquiries AS i ON c.CustomerID = i.CustomerID
 GROUP BY c.CustomerID, c.FullName, c.City;
 ```
 
-One line per customer. `COUNT(IF(type = 'Quote', 1, NULL))` counts only the quotes, because COUNT ignores NULL. LEFT JOIN keeps the customers with 0 request.
+One line per customer. `COUNT(IF(Status = 'New', 1, NULL))` counts only the new inquiries, because COUNT ignores NULL. LEFT JOIN keeps the customers with 0 inquiry.
 
 ### InquiryDetails
 
 ```sql
 CREATE VIEW InquiryDetails AS
-SELECT i.InquiryID, i.InquiryType, i.Status, i.Message, i.VisitDate, i.CreatedAt,
+SELECT i.InquiryID, i.Status, i.Message, i.CreatedAt,
 c.CustomerID, c.FullName AS Customer, c.Phone, s.ShowroomID, s.ShowroomName,
 i.UserID, COALESCE(u.FullName, 'Not assigned') AS Employee
 FROM inquiries AS i
@@ -377,9 +376,7 @@ Two updates in one transaction: remove from one showroom, add to the other. The 
 CREATE PROCEDURE RegisterInquiry(
     inputCustomerID INT,
     inputShowroomID INT,
-    inputType VARCHAR(20),
     inputMessage VARCHAR(500),
-    inputVisitDate DATE,
     inputProductID INT,
     inputQuantity INT
 )
@@ -393,15 +390,14 @@ BEGIN
 
     START TRANSACTION;
 
-    INSERT INTO inquiries (InquiryType, Message, VisitDate, CustomerID, ShowroomID)
-    VALUES (inputType, inputMessage, inputVisitDate, inputCustomerID, inputShowroomID);
+    INSERT INTO inquiries (Message, CustomerID, ShowroomID)
+    VALUES (inputMessage, inputCustomerID, inputShowroomID);
 
     SET newInquiryID = LAST_INSERT_ID();
 
     IF inputProductID IS NOT NULL THEN
-        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity, QuotedPrice)
-        SELECT newInquiryID, ProductID, inputQuantity, IF(inputType = 'Quote', Price, NULL)
-        FROM products WHERE ProductID = inputProductID;
+        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity)
+        VALUES (newInquiryID, inputProductID, inputQuantity);
     END IF;
 
     COMMIT;
@@ -410,20 +406,18 @@ BEGIN
 END //
 ```
 
-Used by the staff. Saves the request, then the product. For a quote, it copies the price of the day with `INSERT ... SELECT`.
+Used by the staff. Saves the inquiry, then the product. The two INSERT are in one transaction.
 
-### SubmitRequest
+### SubmitInquiry
 
 ```sql
-CREATE PROCEDURE SubmitRequest(
+CREATE PROCEDURE SubmitInquiry(
     inputFullName VARCHAR(100),
     inputEmail VARCHAR(100),
     inputPhone VARCHAR(20),
     inputCity VARCHAR(50),
     inputShowroomID INT,
-    inputType VARCHAR(20),
     inputMessage VARCHAR(500),
-    inputVisitDate DATE,
     inputProductID INT,
     inputQuantity INT
 )
@@ -446,15 +440,14 @@ BEGIN
         SET foundCustomerID = LAST_INSERT_ID();
     END IF;
 
-    INSERT INTO inquiries (InquiryType, Message, VisitDate, CustomerID, ShowroomID)
-    VALUES (inputType, inputMessage, inputVisitDate, foundCustomerID, inputShowroomID);
+    INSERT INTO inquiries (Message, CustomerID, ShowroomID)
+    VALUES (inputMessage, foundCustomerID, inputShowroomID);
 
     SET newInquiryID = LAST_INSERT_ID();
 
     IF inputProductID IS NOT NULL THEN
-        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity, QuotedPrice)
-        SELECT newInquiryID, ProductID, inputQuantity, IF(inputType = 'Quote', Price, NULL)
-        FROM products WHERE ProductID = inputProductID;
+        INSERT INTO inquiry_items (InquiryID, ProductID, Quantity)
+        VALUES (newInquiryID, inputProductID, inputQuantity);
     END IF;
 
     COMMIT;
@@ -463,18 +456,18 @@ BEGIN
 END //
 ```
 
-Used by the public page. It searches the email first. If the customer does not exist, it creates the customer. Then it saves the request.
-**Security:** the customer account has no right on the table customers. It can only call this procedure, and the procedure works with the rights of its creator (root). So a visitor can send a request but can never read the other customers.
+Used by the public page. It searches the email first. If the customer does not exist, it creates the customer. Then it saves the inquiry.
+**Security:** the customer account has no right on the table customers. It can only call this procedure, and the procedure works with the rights of its creator (root). So a visitor can send an inquiry but can never read the other customers.
 
 ## 09_triggers.sql
 
-A trigger is code that starts **alone** when a table changes. Nobody calls it. Our 10 triggers:
+A trigger is code that starts **alone** when a table changes. Nobody calls it. Our 9 triggers:
 
-| Table | AFTER INSERT | AFTER UPDATE | AFTER DELETE | BEFORE INSERT |
-|---|---|---|---|---|
-| products | yes | yes | yes | |
-| inventory | yes | yes | yes | |
-| inquiries | yes | yes | yes | yes (date) |
+| Table | AFTER INSERT | AFTER UPDATE | AFTER DELETE |
+|---|---|---|---|
+| products | yes | yes | yes |
+| inventory | yes | yes | yes |
+| inquiries | yes | yes | yes |
 
 ```sql
 CREATE TRIGGER inventory_after_update AFTER UPDATE ON inventory
@@ -493,18 +486,6 @@ END //
 - `@app_user_id`: a session variable. Python puts the ID of the connected employee in it. From the terminal, it is NULL.
 - `USER()`: the MySQL account.
 
-```sql
-CREATE TRIGGER inquiries_before_insert BEFORE INSERT ON inquiries
-FOR EACH ROW
-BEGIN
-    IF NEW.VisitDate < CURRENT_DATE THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The visit date cannot be in the past';
-    END IF;
-END //
-```
-
-**BEFORE** because we want to stop the INSERT. *Why not a CHECK?* CHECK does not accept CURRENT_DATE, because its result changes every day.
-
 **Why triggers and not Python for the logs?** With triggers, a change made in the terminal is also written.
 
 ## 10_users_roles.sql
@@ -518,7 +499,7 @@ END //
 |---|---|---|
 | sm_admin | showroom_admin | Everything on this database |
 | sm_staff | showroom_staff | CRUD on products, stock, customers, inquiries. Add and edit categories, collections, rooms, but not delete (REVOKE). Read showrooms. No access to users or audit_logs |
-| sm_customer | showroom_customer | Read the catalog, the available products and the showrooms, call SubmitRequest |
+| sm_customer | showroom_customer | Read the catalog, the available products and the showrooms, call SubmitInquiry |
 | sm_login | none | Read users and roles, only for the login page |
 
 **Do not mix them:** the table `roles` is for the people of the app. The MySQL roles are for the accounts of the server. Python makes the link: Admin uses sm_admin, Staff uses sm_staff.
@@ -531,5 +512,5 @@ END //
 - `--routines --triggers`: also the procedures and the triggers.
 - `--single-transaction`: a coherent copy while people are working.
 - The restore reads this file. We can give another name to test without touching the real database: `./13_restore.sh backups/file.sql showroom_test`
-- We tested it: the restored database had exactly the same data (CHECKSUM TABLE), 7 views, 7 procedures and 10 triggers.
+- We tested it: the restored database had exactly the same data (CHECKSUM TABLE), 7 views, 7 procedures and 9 triggers.
 - The accounts and the roles are not in the backup. On a new server, run `10_users_roles.sql` after the restore.

@@ -9,7 +9,7 @@ The files below are only for more details.
 
 ## Details
 
-1. `01_tables_and_relations.md`: the 14 tables, the links, why and how
+1. `01_tables_and_relations.md`: the 13 tables, the links, why and how
 2. `02_sql_scripts_explained.md`: tables, ALTER, indexes, data, views, procedures, triggers, roles, backup
 3. `03_queries_explained.md`: every query, one by one
 4. `04_python_connection.md`: how Python talks to MySQL
@@ -46,10 +46,10 @@ If something goes wrong:
 3. **Bad data refused**: `INSERT INTO products (SKU, ProductName, Price, CategoryID, RoomTypeID) VALUES ('SOF-0001', 'Copy', 100, 1, 1);` gives error 1062.
 4. **View**: `SELECT * FROM LowStockItems;`
 5. **Procedure**: `CALL GetProductsInPriceRange(150, 600);`
-6. **App, customer**: send a quote request without login.
-7. **App, staff**: log in as Karim. The request is in Inquiries. Remove 100 units in Stock: refused.
+6. **App, customer**: send an inquiry without login.
+7. **App, staff**: log in as Karim. The inquiry is in Inquiries. Remove 100 units in Stock: refused.
 8. **App, admin**: log in as Leila. Open Audit log: the trigger wrote who did what.
 9. **Permission**: `mysql -u sm_customer -p` (password `Client#Meuble26`), then `SELECT * FROM showroom_meuble.customers;` gives error 1142.
-10. **Tests**: open `4_tests/test_results.md`, 89 / 89.
+10. **Tests**: open `4_tests/test_results.md`, 88 / 88.
 
 After the demo, run the SQL scripts again to reset the data.

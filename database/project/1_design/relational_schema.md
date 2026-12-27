@@ -11,10 +11,9 @@ Primary keys are <u>underlined</u>. Foreign keys start with #.
 - **room_types** (<u>RoomTypeID</u>, RoomName)
 - **products** (<u>ProductID</u>, SKU, ProductName, Description, Price, #CategoryID, #CollectionID, #RoomTypeID, IsActive)
 - **product_specifications** (<u>SpecID</u>, Material, Color, WidthCm, DepthCm, HeightCm, WeightKg, #ProductID)
-- **product_images** (<u>ImageID</u>, FileName, AltText, #ProductID)
 - **inventory** (<u>#ProductID, #ShowroomID</u>, Quantity, MinQuantity, LastUpdate)
-- **inquiries** (<u>InquiryID</u>, InquiryType, Status, Message, VisitDate, CreatedAt, #CustomerID, #ShowroomID, #UserID)
-- **inquiry_items** (<u>#InquiryID, #ProductID</u>, Quantity, QuotedPrice)
+- **inquiries** (<u>InquiryID</u>, Status, Message, CreatedAt, #CustomerID, #ShowroomID, #UserID)
+- **inquiry_items** (<u>#InquiryID, #ProductID</u>, Quantity)
 - **audit_logs** (<u>LogID</u>, TableName, ActionType, RecordID, Details, LoggedAt, #UserID, DbUser)
 
 ## Relationships
@@ -27,7 +26,6 @@ Primary keys are <u>underlined</u>. Foreign keys start with #.
 | collections | products | 1:N | products.CollectionID | Refused |
 | room_types | products | 1:N | products.RoomTypeID | Refused |
 | products | product_specifications | 1:1 | product_specifications.ProductID (UNIQUE) | CASCADE |
-| products | product_images | 1:N | product_images.ProductID | CASCADE |
 | products | inventory | 1:N | inventory.ProductID | CASCADE |
 | showrooms | inventory | 1:N | inventory.ShowroomID | Refused |
 | customers | inquiries | 1:N | inquiries.CustomerID | Refused |

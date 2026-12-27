@@ -6,9 +6,9 @@
 - **AUTO_INCREMENT keys**: an ID is short, unique and never changes. SKU and email are candidate keys, so they are UNIQUE (alternate keys).
 - **DECIMAL(10,3) for prices**: exact values, and the Tunisian dinar has 3 decimals. FLOAT is only used for the weight, which is approximate.
 - **CHAR(8) for SKU and phone**: the length is always 8. A phone is a text because we never calculate with it.
-- **One table for inquiries, quotes and visits**: the three requests have the same columns. InquiryType says which one it is, and a CHECK makes the visit date required for a visit.
-- **IsActive on products and users**: an old product stays in the history of the requests without being shown in the catalog.
-- **QuotedPrice in inquiry_items**: it is the price promised to the customer that day. It is not a copy of products.Price because the price of the product can change later.
+- **One table for inquiries**: it keeps the question, the status, the customer, the showroom and the employee who answers.
+- **IsActive on products and users**: an old product stays in the history of the inquiries without being shown in the catalog.
+- **No price in inquiry_items**: the price is already in products. Writing it again would be redundant.
 
 ## Normalization
 
@@ -28,7 +28,7 @@ With the key (InquiryID, SKU):
 
 - Customer and Showroom depend only on **InquiryID**, so they go to **inquiries**.
 - ProductName, Price and Category depend only on **SKU**, so they go to **products**.
-- Quantity and QuotedPrice depend on the **complete key**, so they stay in **inquiry_items**.
+- Quantity depends on the **complete key**, so it stays in **inquiry_items**.
 
 `inventory` follows the same rule: Quantity and MinQuantity depend on the product **and** the showroom.
 
@@ -41,7 +41,7 @@ With the key (InquiryID, SKU):
 
 In every table, each non-key column depends on the key, on the whole key, and only on the key. The schema is in 3NF.
 
-Calculated values (total stock, quote total, stock value) are not stored. The views calculate them.
+Calculated values (total stock, inquiry total, stock value) are not stored. The queries and the views calculate them.
 
 ## Data integrity
 
@@ -49,9 +49,8 @@ Calculated values (total stock, quote total, stock value) are not stored. The vi
 |---|---|
 | Required fields | NOT NULL |
 | No duplicate SKU, email or name | UNIQUE |
-| Price, stock, phone, email, status and type are valid | CHECK |
+| Price, stock, phone, email and status are valid | CHECK |
 | No link to a missing record | FOREIGN KEY |
-| A visit cannot be in the past | BEFORE INSERT trigger, because CHECK does not accept CURRENT_DATE |
 | Stock never goes below 0 | CHECK and the UpdateStock procedure |
 | Several writes succeed or fail together | Transactions in the procedures |
 

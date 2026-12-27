@@ -91,7 +91,7 @@ The opposite: every customer who is not from Tunis.
 ### 9. IN
 
 ```sql
-SELECT InquiryID, InquiryType, Status FROM inquiries WHERE Status IN ('New', 'In Progress');
+SELECT InquiryID, Message, Status FROM inquiries WHERE Status IN ('New', 'In Progress');
 ```
 
 Short way to write `Status = 'New' OR Status = 'In Progress'`.
@@ -181,14 +181,12 @@ How far we are from the minimum. A negative number = we must order.
 ### 18. Multiplication *
 
 ```sql
-SELECT InquiryID, ProductID, Quantity * QuotedPrice AS LineTotal
-FROM inquiry_items
-WHERE QuotedPrice IS NOT NULL;
+SELECT ProductName, Price * 6 AS PriceForSix FROM products WHERE CategoryID = 3;
 ```
 
-Total of each line of a quote. `IS NOT NULL` removes the lines without price.
+Price of 6 chairs, for each model of the category 3 (chairs).
 
-*Result: 9 row(s) on the original data.*
+*Result: 4 row(s) on the original data.*
 
 ### 19. Division /
 
@@ -391,10 +389,10 @@ The query in brackets runs first and gives one value (the average, 1069.54). The
 
 ```sql
 SELECT FullName FROM customers
-WHERE CustomerID IN (SELECT CustomerID FROM inquiries WHERE InquiryType = 'Quote');
+WHERE CustomerID IN (SELECT CustomerID FROM inquiries WHERE Status = 'New');
 ```
 
-The subquery gives a list of customers who asked for a quote. IN checks if the customer is in the list.
+The subquery gives a list of customers who have a new inquiry. IN checks if the customer is in the list.
 
 *Result: 4 row(s) on the original data.*
 
@@ -405,7 +403,7 @@ SELECT ProductName FROM products
 WHERE ProductID = ANY (SELECT ProductID FROM inquiry_items WHERE Quantity >= 4);
 ```
 
-`= ANY` is true if the product is equal to at least one value of the list: products requested 4 times or more in one request.
+`= ANY` is true if the product is equal to at least one value of the list: products requested 4 times or more in one inquiry.
 
 *Result: 3 row(s) on the original data.*
 
@@ -475,7 +473,7 @@ WHERE InquiryID IN (SELECT InquiryID FROM inquiry_items
 WHERE ProductID IN (SELECT ProductID FROM products WHERE CategoryID = 1)));
 ```
 
-Read from the inside: sofas, then requests with a sofa, then the customers of these requests.
+Read from the inside: sofas, then inquiries with a sofa, then the customers of these inquiries.
 
 *Result: 3 row(s) on the original data.*
 
@@ -631,7 +629,7 @@ A function does an operation and returns a result. These are the MySQL functions
 ### 1. CONCAT, LOWER, UPPER
 
 ```sql
-SELECT CONCAT(LOWER(p.ProductName), '-', t.Quantity, '-', UPPER(i.Status)) AS RequestLine
+SELECT CONCAT(LOWER(p.ProductName), '-', t.Quantity, '-', UPPER(i.Status)) AS InquiryLine
 FROM inquiry_items AS t
 INNER JOIN products AS p ON t.ProductID = p.ProductID
 INNER JOIN inquiries AS i ON t.InquiryID = i.InquiryID;
@@ -704,12 +702,12 @@ FLOOR rounds **down**. MOD(x, 2) is the same as `x % 2`: 1 = odd, 0 = even.
 ### 8. DAYNAME
 
 ```sql
-SELECT InquiryID, VisitDate, DAYNAME(VisitDate) AS VisitDay FROM inquiries WHERE VisitDate IS NOT NULL;
+SELECT InquiryID, CreatedAt, DAYNAME(CreatedAt) AS InquiryDay FROM inquiries;
 ```
 
-The day of the week of the visit: Saturday.
+The day of the week of the inquiry: Monday, Saturday...
 
-*Result: 3 row(s) on the original data.*
+*Result: 11 row(s) on the original data.*
 
 ### 9. DATE_FORMAT, ADDDATE, DATE
 
@@ -728,7 +726,7 @@ DATE_FORMAT changes the look of the date. DATE removes the hour. ADDDATE adds 7 
 SELECT InquiryID, DATEDIFF(CURRENT_DATE, CreatedAt) AS DaysWaiting FROM inquiries WHERE Status = 'New';
 ```
 
-Number of days between today and the request. This result changes every day. The dashboard uses it.
+Number of days between today and the inquiry. This result changes every day. The dashboard uses it.
 
 *Result: 4 row(s) on the original data.*
 
@@ -740,19 +738,20 @@ FROM inquiries
 GROUP BY QUARTER(CreatedAt), MONTHNAME(CreatedAt);
 ```
 
-Requests by quarter and month. Every non-aggregate column of SELECT must be in GROUP BY.
+Inquiries by quarter and month. Every non-aggregate column of SELECT must be in GROUP BY.
 
 *Result: 3 row(s) on the original data.*
 
 ### 12. COALESCE
 
 ```sql
-SELECT InquiryID, COALESCE(VisitDate, 'NO VISIT') AS VisitDate FROM inquiries;
+SELECT p.ProductName, COALESCE(c.CollectionName, 'NO COLLECTION') AS CollectionName
+FROM products AS p LEFT JOIN collections AS c ON p.CollectionID = c.CollectionID;
 ```
 
-The first value that is not NULL: the date, or the text NO VISIT.
+The first value that is not NULL: the name, or the text NO COLLECTION.
 
-*Result: 11 row(s) on the original data.*
+*Result: 16 row(s) on the original data.*
 
 ### 13. IFNULL
 
@@ -855,29 +854,29 @@ LIMIT 5;
 
 SUM of the quantities by product. LIMIT 5 keeps the first five.
 
-### 4. Requests by month
+### 4. Inquiries by month
 
 ```sql
-SELECT DATE_FORMAT(CreatedAt, '%Y-%m') AS InquiryMonth, InquiryType, COUNT(InquiryID) AS NumberOfInquiries
+SELECT DATE_FORMAT(CreatedAt, '%Y-%m') AS InquiryMonth, COUNT(InquiryID) AS NumberOfInquiries
 FROM inquiries
-GROUP BY DATE_FORMAT(CreatedAt, '%Y-%m'), InquiryType
+GROUP BY DATE_FORMAT(CreatedAt, '%Y-%m')
 ORDER BY InquiryMonth;
 ```
 
-DATE_FORMAT with `%Y-%m` gives 2026-11, so we group by month and type.
+DATE_FORMAT with `%Y-%m` gives 2026-11, so we group by month.
 
-### 5. Total of the quotes
+### 5. Estimated total of each inquiry
 
 ```sql
-SELECT i.InquiryID, c.FullName, SUM(t.Quantity * t.QuotedPrice) AS QuoteTotal
+SELECT i.InquiryID, c.FullName, SUM(t.Quantity * p.Price) AS EstimatedTotal
 FROM inquiries AS i
 INNER JOIN customers AS c ON i.CustomerID = c.CustomerID
 INNER JOIN inquiry_items AS t ON i.InquiryID = t.InquiryID
-WHERE i.InquiryType = 'Quote'
+INNER JOIN products AS p ON t.ProductID = p.ProductID
 GROUP BY i.InquiryID, c.FullName;
 ```
 
-Quantity x quoted price, added for each quote.
+Quantity x price of the product, added for each inquiry. inquiry_items has no price, so we join products.
 
 ### 6. Work of each employee
 

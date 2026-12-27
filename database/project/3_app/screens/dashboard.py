@@ -31,7 +31,7 @@ with left:
 with right:
     st.subheader("Inquiries waiting for an answer")
     table(select(
-        """SELECT Customer, InquiryType AS Type, REPLACE(ShowroomName, 'Showroom ', '') AS Showroom,
+        """SELECT Customer, REPLACE(ShowroomName, 'Showroom ', '') AS Showroom,
         DATEDIFF(CURRENT_DATE, CreatedAt) AS Days
         FROM InquiryDetails WHERE Status = 'New' ORDER BY CreatedAt"""
     ))

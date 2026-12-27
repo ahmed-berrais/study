@@ -155,7 +155,7 @@ MySQL gives a number (`error.errno`). We change it to a simple sentence:
 | 1451 | We cannot delete the parent |
 | 1452 | The parent does not exist |
 | 3819 | CHECK refused |
-| 1644 | Our SIGNAL in a procedure or a trigger |
+| 1644 | Our SIGNAL in a procedure |
 
 ## %s and SQL injection
 

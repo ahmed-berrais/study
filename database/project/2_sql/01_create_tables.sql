@@ -90,14 +90,6 @@ CREATE TABLE product_specifications(
     CONSTRAINT CHCK_dimensions CHECK (WidthCm > 0 AND DepthCm > 0 AND HeightCm > 0)
 );
 
-CREATE TABLE product_images(
-    ImageID INT AUTO_INCREMENT PRIMARY KEY,
-    FileName VARCHAR(150) NOT NULL,
-    AltText VARCHAR(150),
-    ProductID INT NOT NULL,
-    FOREIGN KEY (ProductID) REFERENCES products(ProductID) ON DELETE CASCADE
-);
-
 CREATE TABLE inventory(
     ProductID INT NOT NULL,
     ShowroomID INT NOT NULL,
@@ -113,30 +105,24 @@ CREATE TABLE inventory(
 
 CREATE TABLE inquiries(
     InquiryID INT AUTO_INCREMENT PRIMARY KEY,
-    InquiryType VARCHAR(20) NOT NULL,
     Status VARCHAR(20) NOT NULL DEFAULT 'New',
     Message VARCHAR(500) NOT NULL,
-    VisitDate DATE,
     CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CustomerID INT NOT NULL,
     ShowroomID INT NOT NULL,
     FOREIGN KEY (CustomerID) REFERENCES customers(CustomerID),
     FOREIGN KEY (ShowroomID) REFERENCES showrooms(ShowroomID),
-    CONSTRAINT CHCK_type CHECK (InquiryType IN ('Inquiry','Quote','Visit')),
-    CONSTRAINT CHCK_status CHECK (Status IN ('New','In Progress','Closed','Cancelled')),
-    CONSTRAINT CHCK_visit CHECK (InquiryType <> 'Visit' OR VisitDate IS NOT NULL)
+    CONSTRAINT CHCK_status CHECK (Status IN ('New','In Progress','Closed','Cancelled'))
 );
 
 CREATE TABLE inquiry_items(
     InquiryID INT NOT NULL,
     ProductID INT NOT NULL,
     Quantity INT NOT NULL DEFAULT 1,
-    QuotedPrice DECIMAL(10,3),
     PRIMARY KEY (InquiryID, ProductID),
     FOREIGN KEY (InquiryID) REFERENCES inquiries(InquiryID) ON DELETE CASCADE,
     FOREIGN KEY (ProductID) REFERENCES products(ProductID),
-    CONSTRAINT CHCK_item_quantity CHECK (Quantity > 0),
-    CONSTRAINT CHCK_quoted_price CHECK (QuotedPrice > 0)
+    CONSTRAINT CHCK_item_quantity CHECK (Quantity > 0)
 );
 
 CREATE TABLE logs(

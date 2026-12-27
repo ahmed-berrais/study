@@ -16,7 +16,7 @@ SELECT FullName, City FROM customers WHERE City = 'Sousse' OR City = 'Sfax';
 
 SELECT FullName, City FROM customers WHERE NOT City = 'Tunis';
 
-SELECT InquiryID, InquiryType, Status FROM inquiries WHERE Status IN ('New', 'In Progress');
+SELECT InquiryID, Message, Status FROM inquiries WHERE Status IN ('New', 'In Progress');
 
 SELECT ProductName, Price FROM products WHERE Price BETWEEN 200 AND 800;
 
@@ -34,9 +34,7 @@ SELECT ProductID, ShowroomID, Quantity + 5 AS QuantityAfterDelivery FROM invento
 
 SELECT ProductID, ShowroomID, Quantity - MinQuantity AS QuantityAboveMinimum FROM inventory;
 
-SELECT InquiryID, ProductID, Quantity * QuotedPrice AS LineTotal
-FROM inquiry_items
-WHERE QuotedPrice IS NOT NULL;
+SELECT ProductName, Price * 6 AS PriceForSix FROM products WHERE CategoryID = 3;
 
 SELECT ProductName, Price / 12 AS MonthlyPayment FROM products WHERE Price / 12 >= 100;
 
@@ -108,7 +106,7 @@ SELECT ProductName, Price FROM products
 WHERE Price > (SELECT AVG(Price) FROM products);
 
 SELECT FullName FROM customers
-WHERE CustomerID IN (SELECT CustomerID FROM inquiries WHERE InquiryType = 'Quote');
+WHERE CustomerID IN (SELECT CustomerID FROM inquiries WHERE Status = 'New');
 
 SELECT ProductName FROM products
 WHERE ProductID = ANY (SELECT ProductID FROM inquiry_items WHERE Quantity >= 4);

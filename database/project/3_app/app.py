@@ -5,7 +5,7 @@ from ui import current_user, is_admin
 st.set_page_config(page_title="Showroom Meuble", page_icon=":material/chair:", layout="wide")
 
 catalog = st.Page("screens/catalog.py", title="Catalog", icon=":material/storefront:")
-request = st.Page("screens/request.py", title="Send a request", icon=":material/mail:")
+request = st.Page("screens/request.py", title="Send an inquiry", icon=":material/mail:")
 login = st.Page("screens/login.py", title="Staff login", icon=":material/login:")
 dashboard = st.Page("screens/dashboard.py", title="Dashboard", icon=":material/dashboard:", default=True)
 products = st.Page("screens/products.py", title="Products", icon=":material/chair:")

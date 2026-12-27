@@ -27,7 +27,7 @@
 | FULL JOIN with UNION | course | 05, query 26 |
 | UNION, UNION ALL | course, exam | 05, queries 27 and 28 |
 | GROUP BY, HAVING, aggregates | 8 | 05, queries 29 to 33 |
-| REPLACE INTO, 2 syntaxes | 9 | 05, queries 49 and 50, app (products of a request) |
+| REPLACE INTO, 2 syntaxes | 9 | 05, queries 49 and 50, app (products of an inquiry) |
 | NOT NULL, UNIQUE, CHECK, DEFAULT, FOREIGN KEY | 10 | 01 |
 | ALTER: ADD, MODIFY, CHANGE, DROP, RENAME | 11 | 02 |
 | Subqueries: single, multiple, correlated, nested | 12 | 05, queries 34 to 42 |
@@ -54,7 +54,7 @@ The professor can ask more questions about these, so read them twice.
 
 | Asked | Done |
 |---|---|
-| Users / Roles, Customers, Categories, Collections, Room Types, Products, Images, Inventory, Showrooms, Inquiries, Audit Logs | 14 tables |
+| Users / Roles, Customers, Categories, Collections, Room Types, Products, Inventory, Showrooms, Inquiries, Audit Logs | 13 tables. Product Images is optional in the PDF, so we did not do it. Quote and visit requests are not separate types: the customer writes them in the message |
 | ER diagram and relational schema in 3NF | `1_design/` |
 | Schema, data, views, procedures, triggers, roles, backup scripts | `2_sql/` |
 | CRUD on products, categories, collections, stock, customers, inquiries, showrooms, users | `3_app/` |

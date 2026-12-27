@@ -2,47 +2,46 @@
 
 ## 1. The project in one minute
 
-A **customer** sends a **request** (inquiry, quote or visit) to a **showroom** about **products**. An **employee** answers. The **inventory** says how many units each showroom has. The **audit log** remembers every change.
+A **customer** sends an **inquiry** (a question) to a **showroom** about **products**. An **employee** answers. The **inventory** says how many units each showroom has. The **audit log** remembers every change.
 
 **The big idea:** *split* the data so nothing is repeated, *link* it with keys, *protect* it with constraints, *join* it back when we need an answer.
 
 **One click:** screen → Python → MySQL checks (rights, constraints, triggers) → COMMIT, or ROLLBACK with a red message → screen.
 
-## 2. The 14 tables
+## 2. The 13 tables
 
 | Table | What it stores | Important point |
 |---|---|---|
 | products | SKU, name, price, active or not | The center. The price is a column here |
 | categories, collections, room_types | Lists of names | Written once, products keep only the number |
 | product_specifications | Material, color, size | **1:1**, because ProductID is UNIQUE |
-| product_images | File names | One product, many images |
 | showrooms | The shops | Phone has 8 characters |
 | **inventory** | Quantity and minimum | **Junction**: product + showroom |
 | customers | Name, email, phone, city | Email is UNIQUE, no login |
-| inquiries | Type, status, message, visit date | One table for the 3 types of request |
-| **inquiry_items** | Product, quantity, quoted price | **Junction**: inquiry + product |
+| inquiries | Status, message, date | New, In Progress, Closed or Cancelled |
+| **inquiry_items** | Product, quantity | **Junction**: inquiry + product |
 | users, roles | Employees, Admin or Staff | Only the hash of the password |
 | audit_logs | Who changed what, when | Written only by triggers |
 
-## 3. The 15 relations
+## 3. The 14 relations
 
 | Type | How we build it | Where |
 |---|---|---|
 | **1:1** | Foreign key + UNIQUE | products and product_specifications |
-| **1:N** | Foreign key on the "many" side | category, collection, room → products; product → images; role, showroom → users; customer, showroom, user → inquiries; user → audit_logs |
+| **1:N** | Foreign key on the "many" side | category, collection, room → products; role, showroom → users; customer, showroom, user → inquiries; user → audit_logs |
 | **M:N** | Junction table with a composite key | products and showrooms (inventory); inquiries and products (inquiry_items) |
 
 | When we delete the parent | Used for | Why |
 |---|---|---|
-| **Refused** (default) | Category with products, customer with requests | We would lose information |
-| **CASCADE** | Product → specification, images, stock. Request → its items | The child means nothing alone |
-| **SET NULL** | User → requests, logs | The employee leaves, the history stays |
+| **Refused** (default) | Category with products, customer with inquiries | We would lose information |
+| **CASCADE** | Product → specification, stock. Inquiry → its items | The child means nothing alone |
+| **SET NULL** | User → inquiries, logs | The employee leaves, the history stays |
 
 ## 4. Normalization
 
 | Form | Rule | Our example |
 |---|---|---|
-| **1NF** | One value per cell | A request with 2 products = 2 rows |
+| **1NF** | One value per cell | An inquiry with 2 products = 2 rows |
 | **2NF** | Depends on the **whole** key | Quantity needs product **and** showroom, so it is in inventory |
 | **3NF** | Depends **only** on the key | CategoryName depends on CategoryID, so it is in categories |
 
@@ -52,10 +51,10 @@ A **customer** sends a **request** (inquiry, quote or visit) to a **showroom** a
 |---|---|---|
 | NOT NULL | A product needs a name | 1048 |
 | PRIMARY KEY, UNIQUE | Two times SOF-0001 | 1062 |
-| CHECK | Price > 0, phone has 8 characters, a visit needs a date | 3819 |
+| CHECK | Price > 0, phone has 8 characters | 3819 |
 | FOREIGN KEY | Category 999 does not exist | 1452 |
 | FOREIGN KEY | Delete a category that has products | 1451 |
-| SIGNAL (our own error) | Not enough stock, visit in the past | 1644 |
+| SIGNAL (our own error) | Not enough stock | 1644 |
 | No permission | A customer reads the table customers | 1142 |
 
 **ALTER TABLE** changes the columns (file 02): ADD, DROP COLUMN, CHANGE (new name), MODIFY (new type or rule), SET and DROP DEFAULT, ADD FOREIGN KEY, RENAME. **INSERT, UPDATE, DELETE** change the rows.
@@ -70,9 +69,9 @@ Order to write: SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.
 | IN, BETWEEN | `Status IN ('New', 'In Progress')` `Price BETWEEN 200 AND 800` | In a list; between two limits, included |
 | LIKE | `'S%'` `'%Carthage%'` `'_a%'` | `%` = any text, `_` = one character |
 | IS NULL | `CollectionID IS NULL` | Never write `= NULL` |
-| Calculations | `Quantity * QuotedPrice` `Quantity % 2 = 0` | `%` = rest of the division |
+| Calculations | `Quantity * Price` `Quantity % 2 = 0` | `%` = rest of the division |
 | INNER JOIN | products and categories | Only the rows with a match |
-| LEFT JOIN | customers and inquiries | All customers, even with no request |
+| LEFT JOIN | customers and inquiries | All customers, even with no inquiry |
 | RIGHT JOIN | products and categories | All categories, even Rugs (empty) |
 | SELF JOIN | showrooms with itself | Two showrooms in the same city |
 | FULL JOIN | LEFT JOIN + UNION + RIGHT JOIN | MySQL has no FULL JOIN |
@@ -121,7 +120,7 @@ inventory has only numbers. Each join changes a number into a name.
 | **Transaction** | All or nothing | COMMIT saves, ROLLBACK cancels | Inside the procedures |
 | **Index** | Like the index of a book | Search a product by name | MySQL |
 
-**The 7 views:** ProductCatalog (public catalog), AvailableProducts (where in stock), LowStockItems (to order), CustomerInquirySummary (requests per customer), InquiryDetails (requests with names), StockValue (value per showroom), UsersPublic (users **without** the password). PriceView is a demo: update through a view, rename, drop.
+**The 7 views:** ProductCatalog (public catalog), AvailableProducts (where in stock), LowStockItems (to order), CustomerInquirySummary (inquiries per customer), InquiryDetails (inquiries with names), StockValue (value per showroom), UsersPublic (users **without** the password). PriceView is a demo: update through a view, rename, drop.
 
 **The 7 procedures**
 
@@ -131,10 +130,10 @@ inventory has only numbers. Each join changes a number into a name.
 | AddProduct | Fills 3 tables: products, specifications, inventory |
 | UpdateStock | Adds or removes units, refuses below 0 |
 | TransferStock | Removes from one showroom, adds to the other |
-| RegisterInquiry | Request added by the staff |
-| SubmitRequest | Request sent by a customer, creates the customer if the email is new |
+| RegisterInquiry | Inquiry added by the staff |
+| SubmitInquiry | Inquiry sent by a customer, creates the customer if the email is new |
 
-**The 10 triggers:** after INSERT, UPDATE and DELETE on products, inventory and inquiries (9 for the log), and one BEFORE INSERT on inquiries that refuses a visit in the past. `OLD` = row before, `NEW` = row after.
+**The 9 triggers:** after INSERT, UPDATE and DELETE on products, inventory and inquiries. They write the log. `OLD` = row before, `NEW` = row after.
 
 **How to read a procedure**
 
@@ -153,7 +152,7 @@ inventory has only numbers. Each join changes a number into a name.
 
 | MySQL account | Can do |
 |---|---|
-| sm_customer | Read the catalog, call SubmitRequest |
+| sm_customer | Read the catalog, call SubmitInquiry |
 | sm_staff | Products, stock, customers, inquiries. Cannot delete categories, cannot see users or logs |
 | sm_admin | Everything in this database |
 | sm_login | Read users and roles, only to check the login |
@@ -191,7 +190,7 @@ conn.close()
 | Screen | Where the table comes from | Buttons |
 |---|---|---|
 | Catalog | View ProductCatalog, LIKE and BETWEEN | None |
-| Send a request | - | SubmitRequest |
+| Send an inquiry | - | SubmitInquiry |
 | Dashboard | COUNT, views LowStockItems, StockValue, InquiryDetails | None |
 | Reports | StockValue, CustomerInquirySummary, SUM and AVG with GROUP BY | None |
 | Products | products + 4 joins (LEFT for the collection) | AddProduct, 2 UPDATE in one transaction, DELETE |
@@ -212,13 +211,13 @@ conn.close()
 | Question | Short answer |
 |---|---|
 | Why is the quantity not in products? | It depends on the product and the showroom together |
-| Is QuotedPrice redundant? | No, it is the price promised that day. The product price can change |
+| Why no price in inquiry_items? | It is already in products, a JOIN reads it |
 | INNER or LEFT JOIN? | LEFT when the link can be missing and I still want the line |
 | WHERE or HAVING? | WHERE filters rows, HAVING filters groups |
 | DELETE, TRUNCATE or DROP? | Some rows, all the rows, the whole table |
 | Procedure or trigger? | We call a procedure, a trigger runs alone |
 | Why a trigger for the log? | It also works for a change made in the terminal |
-| Why not a CHECK for the visit date? | CHECK does not accept CURRENT_DATE |
+| Is the audit log necessary? | Yes, it is in the minimum tables of the project PDF |
 | What is ACID? | All or nothing, rules stay true, users do not disturb each other, saved data stays |
 | Why is RecordID not a foreign key? | It points to 3 tables, and the log stays after a delete |
 | How to add orders? | 2 tables: orders and order_items |
@@ -230,7 +229,7 @@ conn.close()
 1. Show the ERD: one 1:1, one 1:N, two junction tables.
 2. Terminal: `SHOW TABLES;` then `UPDATE products SET Price = -5 WHERE ProductID = 1;` → refused, 3819.
 3. `SELECT * FROM LowStockItems;` and `CALL GetProductsInPriceRange(150, 600);`
-4. App without login: send a quote request.
-5. Karim (`karim@showroom.tn`, `Staff123!`): find the request, then remove 100 units → refused.
+4. App without login: send an inquiry.
+5. Karim (`karim@showroom.tn`, `Staff123!`): find the inquiry, then remove 100 units → refused.
 6. Leila (`admin@showroom.tn`, `Admin123!`): Audit log, who did what.
-7. Show the tests: 89 / 89. After the demo, run the SQL scripts again.
+7. Show the tests: 88 / 88. After the demo, run the SQL scripts again.

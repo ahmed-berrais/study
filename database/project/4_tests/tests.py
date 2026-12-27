@@ -89,7 +89,7 @@ def write(query, params=()):
 
 NEW_PRODUCT = ("INSERT INTO products (SKU, ProductName, Price, CategoryID, RoomTypeID) VALUES ('TST-0001', 'Test Sofa', 100, 1, 1)", ())
 NEW_CUSTOMER = ("INSERT INTO customers (FullName, Email, Phone, City) VALUES ('Test Client', 'test@email.com', '20000000', 'Sousse')", ())
-NEW_INQUIRY = ("INSERT INTO inquiries (InquiryID, InquiryType, Message, CustomerID, ShowroomID) VALUES (9000, 'Inquiry', 'Test', 1, 1)", ())
+NEW_INQUIRY = ("INSERT INTO inquiries (InquiryID, Message, CustomerID, ShowroomID) VALUES (9000, 'Test', 1, 1)", ())
 NEW_SHOWROOM = ("INSERT INTO showrooms (ShowroomName, Address, City, Phone, Email) VALUES ('Test Showroom', 'Street 1', 'Gabes', '75000000', 'gabes@showroom.tn')", ())
 NEW_USER = ("INSERT INTO users (FullName, Email, PasswordHash, RoleID) VALUES ('Test User', 'test@showroom.tn', 'x$y', 2)", ())
 NEW_STOCK = ("INSERT INTO inventory (ProductID, ShowroomID, Quantity) VALUES (1, 5, 4)", ())
@@ -150,10 +150,7 @@ rejected("Constraints", "admin", "UNIQUE: customer email used twice", 1062,
 rejected("Constraints", "admin", "CHECK: phone with 5 digits", 3819, "INSERT INTO customers (FullName, Email, Phone) VALUES ('A', 'a@email.com', '12345')")
 rejected("Constraints", "admin", "CHECK: email without @", 3819, "INSERT INTO customers (FullName, Email, Phone) VALUES ('A', 'email.com', '12345678')")
 rejected("Constraints", "admin", "CHECK: unknown status", 3819, "UPDATE inquiries SET Status = 'Lost' WHERE InquiryID = 1")
-rejected("Constraints", "admin", "CHECK: visit without date", 3819,
-         "INSERT INTO inquiries (InquiryType, Message, CustomerID, ShowroomID) VALUES ('Visit', 'Hello', 1, 1)")
-rejected("Triggers", "admin", "Visit date in the past", 1644,
-         "INSERT INTO inquiries (InquiryType, Message, VisitDate, CustomerID, ShowroomID) VALUES ('Visit', 'Hello', '2020-01-01', 1, 1)")
+rejected("Constraints", "admin", "CHECK: quantity 0 in an inquiry", 3819, "UPDATE inquiry_items SET Quantity = 0 WHERE InquiryID = 1")
 accepted("Constraints", "admin", "DEFAULT: customer without city", [("INSERT INTO customers (FullName, Email, Phone) VALUES ('A', 'a@email.com', '12345678')", ())],
          "SELECT City FROM customers WHERE Email = 'a@email.com'", ("Sousse",))
 accepted("Constraints", "admin", "CASCADE: delete a product also deletes its stock", [("DELETE FROM products WHERE ProductID = 3", ())],
@@ -213,16 +210,16 @@ procedure_rejected("UpdateStock refuses to go below 0", "staff", "UpdateStock", 
 procedure("TransferStock moves 3 units to another showroom", "staff", "TransferStock", (new_id, 1, 2, 3), stock + "2", 3)
 save("Procedures", "staff", "TransferStock removes them from the first showroom", "7", str(value(stock + "1")), value(stock + "1") == 7)
 procedure_rejected("TransferStock refuses more than the stock", "staff", "TransferStock", (new_id, 1, 2, 500), 1644, stock + "1", 7)
-procedure("RegisterInquiry saves the request and the product price", "staff", "RegisterInquiry", (1, 1, "Quote", "Procedure test", None, new_id, 2),
-          "SELECT COUNT(*) FROM inquiry_items AS t INNER JOIN inquiries AS i ON t.InquiryID = i.InquiryID WHERE i.Message = 'Procedure test' AND t.QuotedPrice = 250", 1)
-procedure("SubmitRequest creates the customer and the request", "customer", "SubmitRequest",
-          ("Visitor Test", "visitor.test@email.com", "20000000", "Sousse", 1, "Inquiry", "Visitor test", None, new_id, 1),
+procedure("RegisterInquiry saves the inquiry and its product", "staff", "RegisterInquiry", (1, 1, "Procedure test", new_id, 2),
+          "SELECT COUNT(*) FROM inquiry_items AS t INNER JOIN inquiries AS i ON t.InquiryID = i.InquiryID WHERE i.Message = 'Procedure test' AND t.Quantity = 2", 1)
+procedure("SubmitInquiry creates the customer and the inquiry", "customer", "SubmitInquiry",
+          ("Visitor Test", "visitor.test@email.com", "20000000", "Sousse", 1, "Visitor test", new_id, 1),
           "SELECT COUNT(*) FROM inquiries AS i INNER JOIN customers AS c ON i.CustomerID = c.CustomerID WHERE c.Email = 'visitor.test@email.com'", 1)
-procedure("SubmitRequest reuses the customer who already exists", "customer", "SubmitRequest",
-          ("Visitor Test", "visitor.test@email.com", "20000000", "Sousse", 1, "Inquiry", "Visitor test", None, None, 1),
+procedure("SubmitInquiry reuses the customer who already exists", "customer", "SubmitInquiry",
+          ("Visitor Test", "visitor.test@email.com", "20000000", "Sousse", 1, "Visitor test", None, 1),
           "SELECT COUNT(*) FROM customers WHERE Email = 'visitor.test@email.com'", 1)
-procedure_rejected("SubmitRequest with a bad phone creates nothing", "customer", "SubmitRequest",
-                   ("Bad Visitor", "bad.visitor@email.com", "12", "Sousse", 1, "Inquiry", "Bad", None, None, 1), 3819,
+procedure_rejected("SubmitInquiry with a bad phone creates nothing", "customer", "SubmitInquiry",
+                   ("Bad Visitor", "bad.visitor@email.com", "12", "Sousse", 1, "Bad", None, 1), 3819,
                    "SELECT COUNT(*) FROM customers WHERE Email = 'bad.visitor@email.com'", 0)
 
 write("DELETE FROM inquiries WHERE Message IN ('Procedure test', 'Visitor test')")

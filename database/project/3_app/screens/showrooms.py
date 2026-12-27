@@ -50,7 +50,7 @@ with edit_tab:
 
 with delete_tab:
     if showrooms:
-        st.write("A showroom that still has stock, users or requests cannot be deleted.")
+        st.write("A showroom that still has stock, users or inquiries cannot be deleted.")
         key = choice("Showroom to delete", showrooms, key="delete_showroom")
         sure = st.checkbox("I confirm the deletion", key=form_key("sure_showroom"))
         if st.button("Delete showroom", type="primary", disabled=not sure):

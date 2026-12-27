@@ -46,19 +46,11 @@ BEGIN
     VALUES ('inventory', 'DELETE', OLD.ProductID, CONCAT('Showroom ', OLD.ShowroomID, ' removed, quantity was ', OLD.Quantity), @app_user_id, USER());
 END //
 
-CREATE TRIGGER inquiries_before_insert BEFORE INSERT ON inquiries
-FOR EACH ROW
-BEGIN
-    IF NEW.VisitDate < CURRENT_DATE THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The visit date cannot be in the past';
-    END IF;
-END //
-
 CREATE TRIGGER inquiries_after_insert AFTER INSERT ON inquiries
 FOR EACH ROW
 BEGIN
     INSERT INTO audit_logs (TableName, ActionType, RecordID, Details, UserID, DbUser)
-    VALUES ('inquiries', 'INSERT', NEW.InquiryID, CONCAT('New ', NEW.InquiryType, ' from customer ', NEW.CustomerID), @app_user_id, USER());
+    VALUES ('inquiries', 'INSERT', NEW.InquiryID, CONCAT('New inquiry from customer ', NEW.CustomerID), @app_user_id, USER());
 END //
 
 CREATE TRIGGER inquiries_after_update AFTER UPDATE ON inquiries
@@ -74,7 +66,7 @@ CREATE TRIGGER inquiries_after_delete AFTER DELETE ON inquiries
 FOR EACH ROW
 BEGIN
     INSERT INTO audit_logs (TableName, ActionType, RecordID, Details, UserID, DbUser)
-    VALUES ('inquiries', 'DELETE', OLD.InquiryID, CONCAT('Deleted ', OLD.InquiryType, ' of customer ', OLD.CustomerID), @app_user_id, USER());
+    VALUES ('inquiries', 'DELETE', OLD.InquiryID, CONCAT('Deleted inquiry of customer ', OLD.CustomerID), @app_user_id, USER());
 END //
 
 DELIMITER ;

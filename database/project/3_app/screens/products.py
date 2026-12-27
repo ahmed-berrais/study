@@ -11,7 +11,7 @@ rooms = options("SELECT RoomTypeID, RoomName FROM room_types ORDER BY RoomName",
 showrooms = options("SELECT ShowroomID, ShowroomName FROM showrooms ORDER BY ShowroomName", "ShowroomID", "ShowroomName")
 products = options("SELECT ProductID, CONCAT(SKU, ' - ', ProductName) AS Label FROM products ORDER BY SKU", "ProductID", "Label")
 
-list_tab, add_tab, edit_tab, image_tab, delete_tab = st.tabs(["List", "Add", "Edit", "Images", "Delete"])
+list_tab, add_tab, edit_tab, delete_tab = st.tabs(["List", "Add", "Edit", "Delete"])
 
 with list_tab:
     one, two, three = st.columns([2, 1, 1])
@@ -97,27 +97,9 @@ with edit_tab:
             ]
             save(lambda: run_transaction(account(), steps, user_id()), f"Product {name} updated.")
 
-with image_tab:
-    if products:
-        product_id = choice("Product", products, key="image_product")
-        images = select("SELECT ImageID, FileName, AltText FROM product_images WHERE ProductID = %s", (product_id,))
-        table(images)
-        with st.form(form_key("add_image")):
-            left, right = st.columns(2)
-            file_name = left.text_input("File name *", placeholder="sof-0001-front.jpg")
-            alt_text = right.text_input("Description of the image")
-            add = st.form_submit_button("Add image", type="primary")
-        if add and not missing(file_name):
-            execute("INSERT INTO product_images (FileName, AltText, ProductID) VALUES (%s, %s, %s)",
-                    (file_name, alt_text, product_id), "Image added.")
-        if images:
-            image_id = choice("Image to delete", {row["ImageID"]: row["FileName"] for row in images})
-            if st.button("Delete image"):
-                execute("DELETE FROM product_images WHERE ImageID = %s", (image_id,), "Image deleted.")
-
 with delete_tab:
     if products:
-        st.write("A product that appears in a customer request cannot be deleted. Make it inactive instead.")
+        st.write("A product that appears in an inquiry cannot be deleted. Make it inactive instead.")
         product_id = choice("Product to delete", products, key="delete_product")
         sure = st.checkbox("I confirm the deletion", key=form_key("sure_product"))
         if st.button("Delete product", type="primary", disabled=not sure):

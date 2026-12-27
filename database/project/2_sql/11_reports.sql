@@ -10,16 +10,16 @@ GROUP BY p.ProductName
 ORDER BY SUM(t.Quantity) DESC, p.ProductName
 LIMIT 5;
 
-SELECT DATE_FORMAT(CreatedAt, '%Y-%m') AS InquiryMonth, InquiryType, COUNT(InquiryID) AS NumberOfInquiries
+SELECT DATE_FORMAT(CreatedAt, '%Y-%m') AS InquiryMonth, COUNT(InquiryID) AS NumberOfInquiries
 FROM inquiries
-GROUP BY DATE_FORMAT(CreatedAt, '%Y-%m'), InquiryType
+GROUP BY DATE_FORMAT(CreatedAt, '%Y-%m')
 ORDER BY InquiryMonth;
 
-SELECT i.InquiryID, c.FullName, SUM(t.Quantity * t.QuotedPrice) AS QuoteTotal
+SELECT i.InquiryID, c.FullName, SUM(t.Quantity * p.Price) AS EstimatedTotal
 FROM inquiries AS i
 INNER JOIN customers AS c ON i.CustomerID = c.CustomerID
 INNER JOIN inquiry_items AS t ON i.InquiryID = t.InquiryID
-WHERE i.InquiryType = 'Quote'
+INNER JOIN products AS p ON t.ProductID = p.ProductID
 GROUP BY i.InquiryID, c.FullName;
 
 SELECT u.FullName, COUNT(i.InquiryID) AS HandledInquiries

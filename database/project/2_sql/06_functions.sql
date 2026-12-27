@@ -1,6 +1,6 @@
 USE showroom_meuble;
 
-SELECT CONCAT(LOWER(p.ProductName), '-', t.Quantity, '-', UPPER(i.Status)) AS RequestLine
+SELECT CONCAT(LOWER(p.ProductName), '-', t.Quantity, '-', UPPER(i.Status)) AS InquiryLine
 FROM inquiry_items AS t
 INNER JOIN products AS p ON t.ProductID = p.ProductID
 INNER JOIN inquiries AS i ON t.InquiryID = i.InquiryID;
@@ -17,7 +17,7 @@ SELECT ProductName, CEIL(Price - (Price * 5 / 100)) AS AfterDiscount FROM produc
 
 SELECT ProductName, FLOOR(Price / 12) AS MonthlyPayment, MOD(ProductID, 2) AS OddOrEven FROM products;
 
-SELECT InquiryID, VisitDate, DAYNAME(VisitDate) AS VisitDay FROM inquiries WHERE VisitDate IS NOT NULL;
+SELECT InquiryID, CreatedAt, DAYNAME(CreatedAt) AS InquiryDay FROM inquiries;
 
 SELECT InquiryID, DATE_FORMAT(CreatedAt, '%d/%m/%Y') AS InquiryDate, ADDDATE(DATE(CreatedAt), INTERVAL 7 DAY) AS AnswerBefore
 FROM inquiries;
@@ -28,7 +28,8 @@ SELECT QUARTER(CreatedAt) AS QuarterNumber, MONTHNAME(CreatedAt) AS MonthLabel, 
 FROM inquiries
 GROUP BY QUARTER(CreatedAt), MONTHNAME(CreatedAt);
 
-SELECT InquiryID, COALESCE(VisitDate, 'NO VISIT') AS VisitDate FROM inquiries;
+SELECT p.ProductName, COALESCE(c.CollectionName, 'NO COLLECTION') AS CollectionName
+FROM products AS p LEFT JOIN collections AS c ON p.CollectionID = c.CollectionID;
 
 SELECT i.InquiryID, IFNULL(u.FullName, 'Not assigned') AS Employee
 FROM inquiries AS i LEFT JOIN users AS u ON i.UserID = u.UserID;

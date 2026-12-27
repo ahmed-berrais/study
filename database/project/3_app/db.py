@@ -113,7 +113,6 @@ def check_message(text):
         "CHCK_customer_email": "The email is not valid.",
         "CHCK_showroom_email": "The email is not valid.",
         "CHCK_user_email": "The email is not valid.",
-        "CHCK_visit": "A visit needs a visit date.",
         "CHCK_dimensions": "The dimensions must be greater than 0.",
         "CHCK_launch_year": "The launch year must be between 2000 and 2100.",
     }

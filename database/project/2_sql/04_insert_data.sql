@@ -91,16 +91,6 @@ INSERT INTO product_specifications (ProductID, Material, Color, WidthCm, DepthCm
 (15, 'Brass', 'Gold', 45, 45, 60, 3.8),
 (16, 'Plastic', 'White', 55, 55, 85, 3.1);
 
-INSERT INTO product_images (FileName, AltText, ProductID) VALUES
-('sof-0001-front.jpg', 'Sofa Carthage front view', 1),
-('sof-0001-side.jpg', 'Sofa Carthage side view', 1),
-('sof-0002-front.jpg', 'Corner Sofa Medina front view', 2),
-('tab-0001-top.jpg', 'Dining Table Carthage top view', 4),
-('chr-0002-front.jpg', 'Armchair Medina front view', 8),
-('bed-0001-front.jpg', 'Bed Jasmin front view', 10),
-('sto-0001-open.jpg', 'Wardrobe Medina with open doors', 12),
-('lig-0002-lit.jpg', 'Ceiling Lamp Medina switched on', 15);
-
 INSERT INTO inventory (ProductID, ShowroomID, Quantity, MinQuantity) VALUES
 (1, 1, 8, 3), (1, 2, 5, 3), (1, 4, 2, 3),
 (2, 1, 2, 2), (2, 3, 4, 2),
@@ -118,34 +108,27 @@ INSERT INTO inventory (ProductID, ShowroomID, Quantity, MinQuantity) VALUES
 (14, 1, 18, 5), (14, 3, 4, 5),
 (15, 2, 0, 2);
 
-INSERT INTO inquiries (InquiryType, Status, Message, VisitDate, CreatedAt, CustomerID, ShowroomID, UserID) VALUES
-('Inquiry', 'Closed', 'Is the sofa available in another color?', NULL, '2026-10-05 09:12:00', 1, 2, 3),
-('Quote', 'Closed', 'I need a price for a table and 6 chairs', NULL, '2026-10-10 11:30:00', 4, 1, 2),
-('Visit', 'Closed', 'I want to see the beds before buying', '2026-10-24', '2026-10-18 15:45:00', 3, 4, 4),
-('Quote', 'In Progress', 'Quote for the furniture of a small office', NULL, '2026-11-04 10:00:00', 5, 2, 3),
-('Inquiry', 'Cancelled', 'Do you deliver to Monastir?', NULL, '2026-11-09 18:20:00', 6, 1, 2),
-('Visit', 'Closed', 'Visit for a complete living room', '2026-11-21', '2026-11-15 13:05:00', 2, 1, 2),
-('Quote', 'In Progress', 'Price for a corner sofa and a coffee table', NULL, '2026-11-25 16:50:00', 8, 3, 5),
-('Inquiry', 'New', 'What is the warranty of the office chair?', NULL, '2026-12-03 09:40:00', 5, 2, NULL),
-('Visit', 'New', 'I would like to visit on Saturday', '2027-01-09', '2026-12-10 12:15:00', 1, 3, NULL),
-('Quote', 'New', 'Bedroom for a new apartment', NULL, '2026-12-14 17:25:00', 2, 1, NULL),
-('Inquiry', 'New', 'When does the ceiling lamp come back in stock?', NULL, '2026-12-18 08:55:00', 7, 2, NULL);
+INSERT INTO inquiries (Status, Message, CreatedAt, CustomerID, ShowroomID, UserID) VALUES
+('Closed', 'Is the sofa available in another color?', '2026-10-05 09:12:00', 1, 2, 3),
+('Closed', 'Do the table and the chairs have the same wood?', '2026-10-10 11:30:00', 4, 1, 2),
+('Closed', 'Are the beds sold with a mattress?', '2026-10-18 15:45:00', 3, 4, 4),
+('In Progress', 'Do you have furniture for a small office?', '2026-11-04 10:00:00', 5, 2, 3),
+('Cancelled', 'Do you deliver to Monastir?', '2026-11-09 18:20:00', 6, 1, 2),
+('Closed', 'Which coffee table goes with this sofa?', '2026-11-15 13:05:00', 2, 1, 2),
+('In Progress', 'How long is the delivery of a corner sofa?', '2026-11-25 16:50:00', 8, 3, 5),
+('New', 'What is the warranty of the office chair?', '2026-12-03 09:40:00', 5, 2, NULL),
+('New', 'Can I order two armchairs in blue?', '2026-12-10 12:15:00', 1, 3, NULL),
+('New', 'Is the wardrobe the same color as the bed?', '2026-12-14 17:25:00', 2, 1, NULL),
+('New', 'When does the ceiling lamp come back in stock?', '2026-12-18 08:55:00', 7, 2, NULL);
 
-INSERT INTO inquiry_items (InquiryID, ProductID, Quantity, QuotedPrice) VALUES
-(1, 1, 1, NULL),
-(2, 4, 1, 1450.000),
-(2, 7, 6, 175.000),
-(3, 10, 1, NULL),
-(3, 11, 1, NULL),
-(4, 6, 4, 670.000),
-(4, 9, 4, 400.000),
-(4, 13, 2, 560.000),
-(6, 1, 1, NULL),
-(6, 5, 1, NULL),
-(7, 2, 1, 3250.500),
-(7, 5, 1, 420.000),
-(8, 9, 1, NULL),
-(9, 8, 2, NULL),
-(10, 10, 1, 1290.000),
-(10, 12, 1, 1780.000),
-(11, 15, 2, NULL);
+INSERT INTO inquiry_items (InquiryID, ProductID, Quantity) VALUES
+(1, 1, 1),
+(2, 4, 1), (2, 7, 6),
+(3, 10, 1), (3, 11, 1),
+(4, 6, 4), (4, 9, 4), (4, 13, 2),
+(6, 1, 1), (6, 5, 1),
+(7, 2, 1), (7, 5, 1),
+(8, 9, 1),
+(9, 8, 2),
+(10, 10, 1), (10, 12, 1),
+(11, 15, 2);

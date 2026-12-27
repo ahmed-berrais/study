@@ -14,8 +14,17 @@ products and showrooms (inventory), inquiries and products (inquiry_items). The 
 **Prove the 3NF.**
 1NF: one value per cell. 2NF: in inventory and inquiry_items, the columns depend on the two parts of the key. 3NF: the name of the category is in categories, not in products, so no column depends on a non-key column.
 
-**Is QuotedPrice redundant?**
-No. It is the price given to this customer on this day. The price in products can change.
+**Why is there no price in inquiry_items?**
+It is already in products. A JOIN reads it, so it is written only once.
+
+**Why is there no table for images?**
+The project PDF says it is optional. To add it: one table with ProductID as a foreign key, 1:N.
+
+**Where are the quote requests and the visit requests?**
+We chose to keep one simple type: the inquiry. The customer can ask for a price or a visit in the message. To separate them later: add a column InquiryType with a CHECK (inquiry, quote, visit).
+
+**Do we need audit_logs?**
+Yes, it is in the minimum tables of the project PDF. It also shows a real use of triggers.
 
 **Is the city a problem for 3NF?**
 No. We store only the city, with no governorate or postal code that depends on it.
