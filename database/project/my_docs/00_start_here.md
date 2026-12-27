@@ -2,7 +2,10 @@
 
 ## Read this first
 
-`short_guide.pdf`: the full project in 5 pages. The files below are only for more details.
+1. `screens_guide.pdf`: every screen, how it is built, why, and what it is connected to. **Start here.**
+2. `short_guide.pdf`: 5 pages to revise before the presentation.
+
+The files below are only for more details.
 
 ## Details
 
